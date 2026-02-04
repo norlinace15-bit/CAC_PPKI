@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CERIA AUTOCARE PPKI</title>
+
+<style>
+/* WARNA & FONT */
+body{
+    font-family:Arial,sans-serif;
+    font-size:14px;
+    margin:0;
+    background:#f5f0fa; /* ungu pastel lembut */
+}
+
+/* PAGE HIDE/SHOW */
+.page{
+    display:none;
+    padding:20px;
+}
+.active{display:block;}
+
+/* CARD STYLING */
+.card{
+    max-width:420px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:14px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.08);
+}
+
+/* CENTER & UPPERCASE */
+.center{text-align:center;}
+.uppercase{text-transform:uppercase;}
+
+/* LOGO */
+.logo{
+    width:120px;
+    margin-bottom:10px;
+}
+
+/* HEADINGS */
+h3{
+    margin:10px 0 15px;
+    color:#6b4e9f; /* ungu gelap */
+}
+
+/* LABEL & INPUT */
+label{
+    display:block;
+    margin-top:12px;
+    font-weight:bold;
+    color:#6b4e9f;
+}
+
+input,select{
+    width:100%;
+    padding:12px;
+    margin-top:6px;
+    border-radius:8px;
+    border:1px solid #d0bde3;
+    font-size:14px;
+    box-sizing:border-box;
+}
+
+/* BUTTON */
+button{
+    width:100%;
+    padding:14px;
+    margin-top:18px;
+    font-size:15px;
+    background:#9b79d6; /* ungu pastel */
+    color:white;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+button.secondary{
+    background:#bfa3e2;
+}
+
+/* NOTICE */
+.notice{
+    margin-top:12px;
+    padding:10px;
+    background:#f0e6fa;
+    border-radius:8px;
+    font-weight:bold;
+    color:#6b4e9f;
+}
+
+/* ADMIN BUTTON */
+.admin-btn{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    width:70px;
+    height:70px;
+    border-radius:50%;
+    font-size:30px;
+    background:#8f61c1; /* ungu pastel */
+    color:white;
+    border:none;
+    box-shadow:0 6px 15px rgba(0,0,0,0.3);
+}
+
+/* LIST CARD ADMIN */
+.list{
+    background:#f9f6fd;
+    padding:12px;
+    margin-top:10px;
+    border-radius:8px;
+    color:#4b2e7a;
+}
+</style>
+</head>
+
+<body>
+
+<!-- PAGE 1 -->
+<div class="page active" id="page1">
+    <div class="card center">
+        <img src="https://i.postimg.cc/4Nt0Gg2H/5837f943-34c3-422b-a08d-c73e45a9b7cb-md.jpg" class="logo">
+        <button onclick="goPage(2)">TEMPAH</button>
+
+        <p style="margin-top:15px; color:#4b2e7a;">
+            Diselia oleh Cikgu Noni, Cikgu Noly dan Abang Jay<br>
+            Aduan / cadangan WhatsApp<br>
+            <b>0147927547</b><br><br>
+            Terima kasih
+        </p>
+    </div>
+</div>
+
+<button class="admin-btn" onclick="adminLogin()">🚗</button>
+
+<!-- PAGE 2 -->
+<div class="page uppercase" id="page2">
+    <div class="card">
+        <div class="center">
+            <img src="https://i.postimg.cc/4Nt0Gg2H/5837f943-34c3-422b-a08d-c73e45a9b7cb-md.jpg" class="logo">
+            <h3>TEMPAHAN CUCI KERETA</h3>
+        </div>
+
+        <label>TARIKH</label>
+        <input type="date" id="tarikh">
+
+        <label>NAMA PEMILIK</label>
+        <input type="text" id="nama">
+
+        <label>NO KERETA</label>
+        <input type="text" id="nok">
+
+        <label>JENIS KERETA</label>
+        <select id="jenis">
+            <option value="">PILIH</option>
+            <option>SUV</option>
+            <option>MPV</option>
+        </select>
+
+        <label>PILIHAN CUCI</label>
+        <select id="cuci">
+            <option value="">PILIH</option>
+            <option>CUCI LUAR SAHAJA (RM10)</option>
+            <option>CUCI LUAR DALAM + VAKUM (RM15)</option>
+        </select>
+
+        <label>NO TELEFON PEMILIK</label>
+        <input type="tel" id="tel">
+
+        <div class="notice center">
+            SERAHKAN KUNCI KE KELAS PPKI
+        </div>
+
+        <button onclick="hantarTempahan()">TEMPAH</button>
+    </div>
+</div>
+
+<!-- PAGE 3 ADMIN -->
+<div class="page uppercase" id="page3">
+    <div class="card">
+        <div class="center">
+            <img src="https://i.postimg.cc/4Nt0Gg2H/5837f943-34c3-422b-a08d-c73e45a9b7cb-md.jpg" class="logo">
+            <h3>SENARAI TEMPAHAN</h3>
+        </div>
+
+        <div id="senarai"></div>
+
+        <button class="secondary" onclick="goPage(1)">KEMBALI</button>
+    </div>
+</div>
+
+<script>
+let tempahan=[];
+let tarikhTutup=[];
+
+function goPage(n){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page'+n).classList.add('active');
+}
+
+function hantarTempahan(){
+    if(!tarikh.value||!nama.value||!nok.value||!jenis.value||!cuci.value||!tel.value){
+        alert("SILA LENGKAPKAN SEMUA MAKLUMAT");
+        return;
+    }
+
+    if(tarikhTutup.includes(tarikh.value)){
+        alert("TARIKH INI DITUTUP UNTUK TEMPAHAN");
+        return;
+    }
+
+    let kira=tempahan.filter(t=>t.tarikh===tarikh.value).length;
+    if(kira>=4){
+        alert("TEMPAHAN PENUH UNTUK TARIKH INI");
+        return;
+    }
+
+    tempahan.push({
+        tarikh:tarikh.value,
+        nok:nok.value,
+        tel:tel.value,
+        status:"SEDANG"
+    });
+
+    alert("TEMPAHAN BERJAYA");
+    goPage(1);
+}
+
+function adminLogin(){
+    let id=prompt("MASUKKAN ID ADMIN");
+    if(["noni1","noly2","jay3"].includes(id)){
+        paparAdmin();
+        goPage(3);
+    }else{
+        alert("AKSES DITOLAK");
+    }
+}
+
+function paparAdmin(){
+    let div=document.getElementById("senarai");
+    div.innerHTML="";
+    tempahan.forEach((t,i)=>{
+        div.innerHTML+=`
+        <div class="list">
+            <b>${t.nok}</b><br>
+            TARIKH: ${t.tarikh}<br>
+            STATUS: ${t.status}<br>
+            <button onclick="siap(${i})">SIAP</button>
+        </div>`;
+    });
+}
+
+function siap(i){
+    let t=tempahan[i];
+    let msg=`KERETA ANDA ${t.nok} TELAH SIAP DICUCI.
+SILA AMBIL KUNCI ANDA DI KELAS PPKI.
+
+TERIMA KASIH KERANA SUDI MENEMPAH DI CERIA AUTOCARE PPKI KAMI. JUMPA LAGI`;
+    window.open(`https://wa.me/6${t.tel}?text=${encodeURIComponent(msg)}`);
+    t.status="SIAP";
+    paparAdmin();
+}
+</script>
+
+</body>
+</html>
+
